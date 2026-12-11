@@ -26,6 +26,8 @@ interface MedicationDispenseReviewProps {
   setIsFreeTextDosage: (isFreeTextDosage: boolean) => void;
   quantityRemaining: number;
   quantityDispensed: number;
+  /** The quantity on the prescription; defaults to the quantity the dispense was initialised with */
+  quantityPrescribed?: number;
 }
 
 const MedicationDispenseReview: React.FC<MedicationDispenseReviewProps> = ({
@@ -35,6 +37,7 @@ const MedicationDispenseReview: React.FC<MedicationDispenseReviewProps> = ({
   setIsFreeTextDosage,
   quantityRemaining,
   quantityDispensed,
+  quantityPrescribed: quantityPrescribedOnRequest,
 }) => {
   const { t } = useTranslation();
   const config = useConfig<PharmacyConfig>();
@@ -45,7 +48,9 @@ const MedicationDispenseReview: React.FC<MedicationDispenseReviewProps> = ({
   // reason for substitution question
   const [substitutionReasons, setSubstitutionReasons] = useState([]);
   //quantity prescribed
-  const [quantityPrescribed] = useState(medicationDispense.quantity.value);
+  // the dispense may be pre-filled with what remains to dispense, so prefer the quantity on the prescription
+  const [initialDispenseQuantity] = useState(medicationDispense.quantity.value);
+  const quantityPrescribed = quantityPrescribedOnRequest ?? initialDispenseQuantity;
   const [userCanModify, setUserCanModify] = useState(false);
 
   const allowEditing = config.dispenseBehavior.allowModifyingPrescription;
